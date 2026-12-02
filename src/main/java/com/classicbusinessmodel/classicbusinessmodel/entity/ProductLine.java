@@ -1,26 +1,35 @@
+
 package com.classicbusinessmodel.classicbusinessmodel.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
+
+import java.util.List;
 
 @Entity
 @Table(name = "productlines")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class ProductLine {
 
     @Id
     @Column(name = "productLine", length = 50)
     private String productLine;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "textDescription", length = 4000)
     private String textDescription;
 
-    @Column(columnDefinition = "MEDIUMTEXT")
+    @Column(name = "htmlDescription", columnDefinition = "MEDIUMTEXT")
     private String htmlDescription;
 
+    @Lob
+    @Column(name = "image", columnDefinition = "MEDIUMBLOB")
     private byte[] image;
+
+    // One ProductLine has many Products
+    @OneToMany(mappedBy = "productLine", fetch = FetchType.LAZY)
+    private List<Product> products;
 }
