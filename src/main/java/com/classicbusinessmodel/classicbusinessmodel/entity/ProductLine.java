@@ -1,26 +1,30 @@
 package com.classicbusinessmodel.classicbusinessmodel.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+
 import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
 @Entity
 @Table(name = "productlines")
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class ProductLine {
 
     @Id
-    @Column(name = "productLine", length = 50)
+    @Column(name = "productLine")
     private String productLine;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "textDescription", length = 4000)
     private String textDescription;
 
-    @Column(columnDefinition = "MEDIUMTEXT")
+    @Lob
+    @Column(name = "htmlDescription", columnDefinition = "MEDIUMTEXT")
     private String htmlDescription;
 
+    @Lob
+    @Column(name = "image", columnDefinition = "MEDIUMBLOB")
     private byte[] image;
 }
