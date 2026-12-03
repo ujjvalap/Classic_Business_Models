@@ -1,16 +1,17 @@
 
 package com.classicbusinessmodel.classicbusinessmodel.entity;
 
-import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "offices")
 public class Office {
 
     @Id
-    @Column(name = "officeCode", length = 10)
+    @Column(name = "officeCode", nullable = false, length = 10)
     private String officeCode;
 
     @Column(name = "city", nullable = false, length = 50)
@@ -36,9 +37,6 @@ public class Office {
 
     @Column(name = "territory", nullable = false, length = 10)
     private String territory;
-
-    @OneToMany(mappedBy = "office", fetch = FetchType.LAZY)
-    private List<Employee> employees = new ArrayList<>();
 
     public Office() {
     }
@@ -114,13 +112,4 @@ public class Office {
     public void setTerritory(String territory) {
         this.territory = territory;
     }
-
-    public List<Employee> getEmployees() {
-        return employees;
-    }
-
-    public void setEmployees(List<Employee> employees) {
-        this.employees = employees;
-    }
 }
-
