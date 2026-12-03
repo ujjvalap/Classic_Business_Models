@@ -2,40 +2,64 @@
 package com.classicbusinessmodel.classicbusinessmodel.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "employees")
 public class Employee {
 
     @Id
+    @NotNull(message = "Employee number is required")
+    @Positive(message = "Employee number must be positive")
     @Column(name = "employeeNumber")
     private Integer employeeNumber;
 
-    @Column(name = "lastName", nullable = false, length = 50)
+    @NotBlank(message = "Last name is required")
+    @Size(max = 50, message = "Last name cannot exceed 50 characters")
+    @Column(name = "lastName")
     private String lastName;
 
-    @Column(name = "firstName", nullable = false, length = 50)
+    @NotBlank(message = "First name is required")
+    @Size(max = 50, message = "First name cannot exceed 50 characters")
+    @Column(name = "firstName")
     private String firstName;
 
-    @Column(name = "extension", nullable = false, length = 10)
+    @NotBlank(message = "Extension is required")
+    @Size(max = 10, message = "Extension cannot exceed 10 characters")
+    @Column(name = "extension")
     private String extension;
 
-    @Column(name = "email", nullable = false, length = 100)
+    @NotBlank(message = "Email is required")
+    @Email(message = "Please enter a valid email")
+    @Size(max = 100, message = "Email cannot exceed 100 characters")
+    @Column(name = "email")
     private String email;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "officeCode", nullable = false)
+    @NotBlank(message = "Job title is required")
+    @Size(max = 50, message = "Job title cannot exceed 50 characters")
+    @Column(name = "jobTitle")
+    private String jobTitle;
+
+    // Employee belongs to one Office
+    @NotNull(message = "Please select an office")
+    @ManyToOne
+    @JoinColumn(name = "officeCode")
     private Office office;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    // Employee reports to another Employee
+    @ManyToOne
     @JoinColumn(name = "reportsTo")
     private Employee manager;
 
-    @Column(name = "jobTitle", nullable = false, length = 50)
-    private String jobTitle;
-
+    // Default constructor
     public Employee() {
     }
+
+    // Getters and Setters
 
     public Integer getEmployeeNumber() {
         return employeeNumber;
@@ -77,6 +101,14 @@ public class Employee {
         this.email = email;
     }
 
+    public String getJobTitle() {
+        return jobTitle;
+    }
+
+    public void setJobTitle(String jobTitle) {
+        this.jobTitle = jobTitle;
+    }
+
     public Office getOffice() {
         return office;
     }
@@ -91,13 +123,5 @@ public class Employee {
 
     public void setManager(Employee manager) {
         this.manager = manager;
-    }
-
-    public String getJobTitle() {
-        return jobTitle;
-    }
-
-    public void setJobTitle(String jobTitle) {
-        this.jobTitle = jobTitle;
     }
 }
