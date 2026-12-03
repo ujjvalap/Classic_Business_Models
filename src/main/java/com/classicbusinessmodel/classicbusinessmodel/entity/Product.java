@@ -39,12 +39,12 @@ public class Product {
     private String productDescription;
 
     @Column(name = "quantityInStock")
-    private Short quantityInStock;
+    private Integer quantityInStock;
 
     @Column(name = "buyPrice", precision = 10, scale = 2)
     private BigDecimal buyPrice;
 
-    @Column(name = "MSRP", precision = 10, scale = 2)
-    private BigDecimal MSRP;
+    @Column(name = "MSRP")
+    private BigDecimal msrp;
 
 }
