@@ -1,4 +1,3 @@
-
 package com.classicbusinessmodel.classicbusinessmodel.exception;
 
 import org.springframework.http.HttpStatus;
@@ -29,7 +28,6 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", ex.getMessage()));
     }
 
-    @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneralException(
             Exception ex) {
 
