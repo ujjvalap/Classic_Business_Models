@@ -3,9 +3,10 @@ package com.classicbusinessmodel.classicbusinessmodel.service.impl;
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.OfficeRequest;
 import com.classicbusinessmodel.classicbusinessmodel.dto.OfficeResponse;
-import com.classicbusinessmodel.classicbusinessmodel.mapper.Mapper;
+import com.classicbusinessmodel.classicbusinessmodel.entity.OfficeEntity;
+import com.classicbusinessmodel.classicbusinessmodel.mapper.OfficeMapper;
 import com.classicbusinessmodel.classicbusinessmodel.repository.OfficeRepository;
-import com.classicbusinessmodel.classicbusinessmodel.service.Office;
+import com.classicbusinessmodel.classicbusinessmodel.service.OfficeService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,12 +15,12 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
-public class OfficeServiceImpl implements Office {
+public class OfficeServiceImpl implements OfficeService {
 
     private final OfficeRepository officeRepository;
-    private final Mapper mapper;
+    private final OfficeMapper mapper;
 
-    public OfficeServiceImpl(OfficeRepository officeRepository, Mapper mapper) {
+    public OfficeServiceImpl(OfficeRepository officeRepository, OfficeMapper mapper) {
         this.officeRepository = officeRepository;
         this.mapper = mapper;
     }
@@ -27,7 +28,7 @@ public class OfficeServiceImpl implements Office {
     @Override
     public OfficeResponse createOffice(OfficeRequest request) {
 
-        com.classicbusinessmodel.classicbusinessmodel.entity.Office office =
+        OfficeEntity office =
                 mapper.toEntity(request);
 
         if (officeRepository.existsById(office.getOfficeCode())) {
@@ -37,7 +38,7 @@ public class OfficeServiceImpl implements Office {
             );
         }
 
-        com.classicbusinessmodel.classicbusinessmodel.entity.Office savedOffice =
+        OfficeEntity savedOffice =
                 officeRepository.save(office);
 
         return mapper.toResponse(savedOffice);
@@ -55,7 +56,7 @@ public class OfficeServiceImpl implements Office {
     @Override
     public OfficeResponse getOfficeByCode(String officeCode) {
 
-        com.classicbusinessmodel.classicbusinessmodel.entity.Office office =
+        OfficeEntity office =
                 officeRepository.findById(officeCode)
                         .orElseThrow(() ->
                                 new ResponseStatusException(
@@ -70,7 +71,7 @@ public class OfficeServiceImpl implements Office {
     @Override
     public OfficeResponse updateOffice(String officeCode, OfficeRequest request) {
 
-        com.classicbusinessmodel.classicbusinessmodel.entity.Office existingOffice =
+        OfficeEntity existingOffice =
                 officeRepository.findById(officeCode)
                         .orElseThrow(() ->
                                 new ResponseStatusException(
@@ -88,7 +89,7 @@ public class OfficeServiceImpl implements Office {
         existingOffice.setPostalCode(request.getPostalCode());
         existingOffice.setTerritory(request.getTerritory());
 
-        com.classicbusinessmodel.classicbusinessmodel.entity.Office updatedOffice =
+        OfficeEntity updatedOffice =
                 officeRepository.save(existingOffice);
 
         return mapper.toResponse(updatedOffice);

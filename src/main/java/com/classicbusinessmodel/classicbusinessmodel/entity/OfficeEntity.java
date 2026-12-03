@@ -8,7 +8,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "offices")
-public class Office {
+public class OfficeEntity {
 
     @Id
     @Column(name = "officeCode", nullable = false, length = 10)
@@ -38,7 +38,7 @@ public class Office {
     @Column(name = "territory", nullable = false, length = 10)
     private String territory;
 
-    public Office() {
+    public OfficeEntity() {
     }
 
     public String getOfficeCode() {

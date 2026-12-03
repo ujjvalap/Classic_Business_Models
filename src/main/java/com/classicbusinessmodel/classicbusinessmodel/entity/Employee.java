@@ -48,7 +48,7 @@ public class Employee {
     @NotNull(message = "Please select an office")
     @ManyToOne
     @JoinColumn(name = "officeCode")
-    private Office office;
+    private OfficeEntity office;
 
     // Employee reports to another Employee
     @ManyToOne
@@ -109,11 +109,11 @@ public class Employee {
         this.jobTitle = jobTitle;
     }
 
-    public Office getOffice() {
+    public OfficeEntity getOffice() {
         return office;
     }
 
-    public void setOffice(Office office) {
+    public void setOffice(OfficeEntity office) {
         this.office = office;
     }
 

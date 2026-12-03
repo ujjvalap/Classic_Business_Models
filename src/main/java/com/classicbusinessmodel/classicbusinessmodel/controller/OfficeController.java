@@ -3,7 +3,7 @@ package com.classicbusinessmodel.classicbusinessmodel.controller;
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.OfficeRequest;
 import com.classicbusinessmodel.classicbusinessmodel.dto.OfficeResponse;
-import com.classicbusinessmodel.classicbusinessmodel.service.Office;
+import com.classicbusinessmodel.classicbusinessmodel.service.OfficeService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,9 +15,9 @@ import java.util.List;
 @RequestMapping("/api/offices")
 public class OfficeController {
 
-    private final Office officeService;
+    private final OfficeService officeService;
 
-    public OfficeController(Office officeService) {
+    public OfficeController(OfficeService officeService) {
         this.officeService = officeService;
     }
 

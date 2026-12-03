@@ -6,7 +6,7 @@ import com.classicbusinessmodel.classicbusinessmodel.dto.OfficeResponse;
 
 import java.util.List;
 
-public interface Office {
+public interface OfficeService {
 
     OfficeResponse createOffice(OfficeRequest request);
 
