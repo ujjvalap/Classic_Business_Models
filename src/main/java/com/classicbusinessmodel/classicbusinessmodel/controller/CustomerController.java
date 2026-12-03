@@ -1,0 +1,49 @@
+
+package com.classicbusinessmodel.classicbusinessmodel.controller;
+
+import com.classicbusinessmodel.classicbusinessmodel.entity.Customer;
+import com.classicbusinessmodel.classicbusinessmodel.service.CustomerService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/customers")
+public class CustomerController {
+
+    private final CustomerService customerService;
+
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
+
+    @GetMapping
+    public List<Customer> getAllCustomers() {
+        return customerService.getAllCustomers();
+    }
+
+    @GetMapping("/search")
+    public List<Customer> searchByCustomerName(
+            @RequestParam String customerName) {
+        return customerService.searchByCustomerName(customerName);
+    }
+
+    @GetMapping("/search/{customerNumber}")
+    public Customer searchByCustomerNumber(
+            @PathVariable Integer customerNumber) {
+        return customerService.searchByCustomerNumber(customerNumber);
+    }
+
+    @GetMapping("/count")
+    public long getTotalCustomerCount() {
+        return customerService.getTotalCustomerCount();
+    }
+
+    @GetMapping("/range")
+    public List<Customer> filterByCustomerNumberRange(
+            @RequestParam Integer from,
+            @RequestParam Integer to) {
+
+        return customerService.filterByCustomerNumberRange(from, to);
+    }
+}
