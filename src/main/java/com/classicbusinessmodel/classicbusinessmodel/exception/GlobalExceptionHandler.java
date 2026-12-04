@@ -1,38 +1,66 @@
 package com.classicbusinessmodel.classicbusinessmodel.exception;
-
-import org.springframework.http.HttpStatus;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ProductNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleProductNotFound(
-            ProductNotFoundException ex) {
+    // 404 - Resource not found
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(
+            ResourceNotFoundException ex, HttpServletRequest request) {
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", ex.getMessage()));
+        return ResponseEntity.status(404).body(
+                new ErrorResponse(404, ex.getMessage(), request.getRequestURI())
+        );
     }
 
-    @ExceptionHandler(DuplicateProductException.class)
-    public ResponseEntity<Map<String, String>> handleDuplicateProduct(
-            DuplicateProductException ex) {
+    // 400 - Validation error
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(
+            MethodArgumentNotValidException ex, HttpServletRequest request) {
 
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(Map.of("error", ex.getMessage()));
+        String message = ex.getBindingResult()
+                .getFieldErrors().get(0).getDefaultMessage();
+
+        return ResponseEntity.status(400).body(
+                new ErrorResponse(400, message, request.getRequestURI())
+        );
     }
 
-    public ResponseEntity<Map<String, String>> handleGeneralException(
-            Exception ex) {
+    // 400 - Invalid JSON
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidJson(
+            HttpMessageNotReadableException ex, HttpServletRequest request) {
 
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Something went wrong"));
+        return ResponseEntity.status(400).body(
+                new ErrorResponse(400, "Invalid JSON request", request.getRequestURI())
+        );
+    }
+
+    // 409 - Database error
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDatabaseError(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+
+        return ResponseEntity.status(409).body(
+                new ErrorResponse(409, "Duplicate data or database constraint violation",
+                        request.getRequestURI())
+        );
+    }
+
+    // 500 - Server error
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleOtherErrors(
+            Exception ex, HttpServletRequest request) {
+
+        return ResponseEntity.status(500).body(
+                new ErrorResponse(500, "Something went wrong. Please try again later.",
+                        request.getRequestURI())
+        );
     }
 }
