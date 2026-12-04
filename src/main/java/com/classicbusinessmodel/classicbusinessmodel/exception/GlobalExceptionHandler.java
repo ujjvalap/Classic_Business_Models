@@ -7,7 +7,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 @RestControllerAdvice
-public class GlobalExceptionHandlerEmp {
+public class GlobalExceptionHandler {
 
     // 404 - Resource not found
     @ExceptionHandler(ResourceNotFoundException.class)
