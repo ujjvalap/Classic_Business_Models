@@ -1,5 +1,5 @@
 
-package com.classicbusinessmodel.classicbusinessmodel.DTO.Office;
+package com.classicbusinessmodel.classicbusinessmodel.dto.Office;
 
 public class OfficeRequest {
 

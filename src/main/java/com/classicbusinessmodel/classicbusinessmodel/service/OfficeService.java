@@ -1,8 +1,8 @@
 
 package com.classicbusinessmodel.classicbusinessmodel.service;
 
-import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeRequest;
-import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeResponse;
+import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeRequest;
+import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeResponse;
 
 import java.util.List;
 
