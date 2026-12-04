@@ -6,6 +6,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,15 +35,32 @@ public class ProductController {
             Page<ProductResponseDTO> products;
 
         if (search != null && !search.trim().isEmpty()) {
+            products = productService.searchProducts(search.trim(), pageable);
+      } 
 
-            products = productService.searchProducts(
-                    search.trim(), pageable);
-
-        } 
         else {
-            products = productService.getAllProducts(pageable);
-        }
-
-        return ResponseEntity.ok(products);
+                 products = productService.getAllProducts(pageable);
+             }
+             return ResponseEntity.ok(products);
     }
+
+
+
+
+// API 3: Get products by selected product line/category
+@GetMapping("/by-line/{productLine}")
+public ResponseEntity<Page<ProductResponseDTO>> getProductsByProductLine(
+
+        @PathVariable String productLine,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "5") int size) {
+
+    // Create pagination request
+    Pageable pageable = PageRequest.of(page, size);
+
+    // Fetch products by selected category
+    Page<ProductResponseDTO> products =productService.getProductsByProductLine(productLine, pageable);
+    return ResponseEntity.ok(products);
+}
+
 }

@@ -11,7 +11,11 @@ import com.classicbusinessmodel.classicbusinessmodel.entity.Product;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, String> {
 
-    Page<Product> findByProductNameContainingIgnoreCase(
-            String productName, Pageable pageable);
+
+      // API 2: Search products by product name
+    Page<Product> findByProductNameContainingIgnoreCase(String productName, Pageable pageable);
+
+    // API 3: Get products by selected product line/category
+    Page<Product> findByProductLine_ProductLine(String productLine, Pageable pageable);
 
 }
