@@ -4,7 +4,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.classicbusinessmodel.classicbusinessmodel.service.EmployeeService;
 import com.classicbusinessmodel.classicbusinessmodel.repository.EmployeeRepository;
 import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
@@ -16,6 +15,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
 
     public EmployeeServiceImpl(EmployeeRepository employeeRepository) {
+
         this.employeeRepository = employeeRepository;
     }
 
@@ -24,7 +24,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Transactional(readOnly = true)
     public Page<EmployeeResponseDTO> getAllEmployees(String keyword, Pageable pageable) {
 
-        Page<Employee> employees;
+        Page<Employee>employees;
 
         if (keyword == null || keyword.trim().isEmpty()) {
             employees = employeeRepository.findAll(pageable);
@@ -84,19 +84,18 @@ public class EmployeeServiceImpl implements EmployeeService {
         dto.setEmail(employee.getEmail());
         dto.setJobTitle(employee.getJobTitle());
 
-        if (employee.getOffice() != null) {
-            dto.setOfficeCity(employee.getOffice().getCity());
-        }
+        dto.setOfficeCity(
+                employee.getOffice() != null ? employee.getOffice().getCity() : null
+        );
 
-        if (employee.getManager() != null) {
-            dto.setManagerName(
-                    employee.getManager().getFirstName() + " " +
-                            employee.getManager().getLastName()
-            );
-        }
+        dto.setManagerName(
+                employee.getManager() != null
+                        ? employee.getManager().getFirstName() + " " +
+                        employee.getManager().getLastName()
+                        : null
+        );
 
         return dto;
     }
-
 
 }
