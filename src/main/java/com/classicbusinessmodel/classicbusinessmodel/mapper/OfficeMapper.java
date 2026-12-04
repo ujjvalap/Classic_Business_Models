@@ -1,8 +1,8 @@
 
 package com.classicbusinessmodel.classicbusinessmodel.mapper;
 
-import com.classicbusinessmodel.classicbusinessmodel.dto.OfficeRequest;
-import com.classicbusinessmodel.classicbusinessmodel.dto.OfficeResponse;
+import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeRequest;
+import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeResponse;
 import com.classicbusinessmodel.classicbusinessmodel.entity.OfficeEntity;
 import org.springframework.stereotype.Component;
 
