@@ -63,3 +63,4 @@ public class Office {
     @OneToMany(mappedBy = "office", fetch = FetchType.LAZY)
     private List<Employee> employees = new ArrayList<>();
 }
+
