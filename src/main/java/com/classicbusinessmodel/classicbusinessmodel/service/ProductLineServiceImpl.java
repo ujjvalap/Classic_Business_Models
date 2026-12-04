@@ -6,16 +6,13 @@ import com.classicbusinessmodel.classicbusinessmodel.mapper.ProductLineMapper;
 import com.classicbusinessmodel.classicbusinessmodel.repository.ProductLineRepository;
 
 
-
 @Service
 public class ProductLineServiceImpl implements ProductLineService {
 
     private final ProductLineRepository productLineRepository;
     private final ProductLineMapper productLineMapper;
 
-    public ProductLineServiceImpl(
-            ProductLineRepository productLineRepository,
-            ProductLineMapper productLineMapper) {
+    public ProductLineServiceImpl(ProductLineRepository productLineRepository,ProductLineMapper productLineMapper) {
 
         this.productLineRepository = productLineRepository;
         this.productLineMapper = productLineMapper;

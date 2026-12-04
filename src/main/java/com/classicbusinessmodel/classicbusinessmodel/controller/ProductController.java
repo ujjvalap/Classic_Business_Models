@@ -1,9 +1,48 @@
+
 package com.classicbusinessmodel.classicbusinessmodel.controller;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductResponseDTO;
+import com.classicbusinessmodel.classicbusinessmodel.service.ProductService;
+
+@RestController
+@RequestMapping("/api/v1/products")
 public class ProductController {
-    public  static  void main(String[] args)
-    {
-        System.out.println("Hello");
+
+    private final ProductService productService;
+
+    public ProductController(ProductService productService) {
+        this.productService = productService;
     }
+
+    @GetMapping
     
+    public ResponseEntity<Page<ProductResponseDTO>> getAllProducts(
+
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) String search) {
+            Pageable pageable = PageRequest.of(page, size);
+            Page<ProductResponseDTO> products;
+
+        if (search != null && !search.trim().isEmpty()) {
+
+            products = productService.searchProducts(
+                    search.trim(), pageable);
+
+        } 
+        else {
+            products = productService.getAllProducts(pageable);
+        }
+
+        return ResponseEntity.ok(products);
+    }
 }
