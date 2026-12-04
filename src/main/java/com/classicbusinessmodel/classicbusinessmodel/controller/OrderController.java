@@ -4,6 +4,7 @@ import com.classicbusinessmodel.classicbusinessmodel.entity.Order;
 import com.classicbusinessmodel.classicbusinessmodel.service.OrderService;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ public class OrderController {
         return orderService.getAllOrders();
     }
 
-    // Get order by order number
+    // Get order by ID
     @GetMapping("/{orderNumber}")
     public Order getOrderById(
             @PathVariable Integer orderNumber) {
@@ -36,8 +37,7 @@ public class OrderController {
     public List<Order> getOrdersByCustomerNumber(
             @PathVariable Integer customerNumber) {
 
-        return orderService.getOrdersByCustomerNumber(
-                customerNumber);
+        return orderService.getOrdersByCustomerNumber(customerNumber);
     }
 
     // Get orders by status
@@ -46,5 +46,36 @@ public class OrderController {
             @PathVariable String status) {
 
         return orderService.getOrdersByStatus(status);
+    }
+
+    // Get all orders with pagination
+    @GetMapping("/paginated")
+    public Page<Order> getPaginatedOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        return orderService.getPaginatedOrders(page, size);
+    }
+
+    // Get customer orders with pagination
+    @GetMapping("/customer/{customerNumber}/paginated")
+    public Page<Order> getPaginatedOrdersByCustomer(
+            @PathVariable Integer customerNumber,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        return orderService.getPaginatedOrdersByCustomer(
+                customerNumber, page, size);
+    }
+
+    // Get orders by status with pagination
+    @GetMapping("/status/{status}/paginated")
+    public Page<Order> getPaginatedOrdersByStatus(
+            @PathVariable String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        return orderService.getPaginatedOrdersByStatus(
+                status, page, size);
     }
 }
