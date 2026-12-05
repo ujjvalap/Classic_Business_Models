@@ -15,12 +15,12 @@ import lombok.NoArgsConstructor;
 @Setter
 @NoArgsConstructor
 public class Employee {
-
     @Id
     @NotNull(message = "Employee number is required")
     @Positive(message = "Employee number must be positive")
     @Column(name = "employeeNumber", nullable = false)
     private Integer employeeNumber;
+
 
     @NotBlank(message = "Last name is required")
     @Size(max = 50)
@@ -58,5 +58,6 @@ public class Employee {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reportsTo")
     private Employee manager;
+
 
 }

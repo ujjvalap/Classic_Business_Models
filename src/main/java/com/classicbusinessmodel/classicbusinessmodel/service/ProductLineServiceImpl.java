@@ -6,7 +6,6 @@ import com.classicbusinessmodel.classicbusinessmodel.mapper.ProductLineMapper;
 import com.classicbusinessmodel.classicbusinessmodel.repository.ProductLineRepository;
 
 
-
 @Service
 public class ProductLineServiceImpl implements ProductLineService {
 
