@@ -3,7 +3,7 @@ package com.classicbusinessmodel.classicbusinessmodel.service;
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerRequest;
 import com.classicbusinessmodel.classicbusinessmodel.entity.Customer;
-
+import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerUpdateRequest;
 import java.util.List;
 
 public interface CustomerService {
@@ -17,6 +17,10 @@ public interface CustomerService {
     long getTotalCustomerCount();
 
     Customer addCustomer(CustomerRequest customerRequest);
+    Customer updateCustomer(Integer customerNumber,
+                            CustomerUpdateRequest customerUpdateRequest);
 
     List<Customer> filterByCustomerNumberRange(Integer from, Integer to);
+
+
 }
