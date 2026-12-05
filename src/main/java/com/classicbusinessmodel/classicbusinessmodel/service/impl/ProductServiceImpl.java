@@ -1,6 +1,6 @@
+package com.classicbusinessmodel.classicbusinessmodel.service.impl;
 
-package com.classicbusinessmodel.classicbusinessmodel.service;
-
+import com.classicbusinessmodel.classicbusinessmodel.service.ProductService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;

@@ -1,47 +1,44 @@
 package com.classicbusinessmodel.classicbusinessmodel.controller;
-import org.springframework.web.bind.annotation.PathVariable;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.EmployeeRequestDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.EmployeeResponseDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.ManagerResponseDTO;
+import com.classicbusinessmodel.classicbusinessmodel.service.EmployeeService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeResponseDTO;
-import com.classicbusinessmodel.classicbusinessmodel.service.EmployeeService;
-import org.springframework.web.bind.annotation.PutMapping;
-
-import java.util.List;
-import com.classicbusinessmodel.classicbusinessmodel.dto.ManagerResponseDTO;
-
-
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.HttpStatus;
-import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeRequestDTO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/employees")
+@Validated
 public class EmployeeController {
 
     private final EmployeeService employeeService;
 
     public EmployeeController(EmployeeService employeeService) {
-
         this.employeeService = employeeService;
     }
 
-    // API 1: Get all employees with search and pagination
+    //  Get all employees with search and pagination
     @GetMapping("/get-all")
     public ResponseEntity<Page<EmployeeResponseDTO>> getAllEmployees(
 
             @RequestParam(defaultValue = "") String keyword,
 
-            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "0")
+            @Min(value = 0, message = "Page number cannot be negative")
+            int page,
 
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10")
+            @Min(value = 1, message = "Page size must be at least 1")
+            int size) {
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -51,18 +48,21 @@ public class EmployeeController {
         return ResponseEntity.ok(employees);
     }
 
-
-    // API 2: Get employee by employee number
+    // Get employee by employee number
     @GetMapping("/{id}")
     public ResponseEntity<EmployeeResponseDTO> getEmployeeById(
-            @PathVariable Integer id) {
 
-        EmployeeResponseDTO employee = employeeService.getEmployeeById(id);
+            @PathVariable
+            @Positive(message = "Employee ID must be positive")
+            Integer id) {
+
+        EmployeeResponseDTO employee =
+                employeeService.getEmployeeById(id);
 
         return ResponseEntity.ok(employee);
     }
 
-    //  Get all managers
+    // Get all managers
     @GetMapping("/managers")
     public ResponseEntity<List<ManagerResponseDTO>> getAllManagers() {
 
@@ -72,11 +72,10 @@ public class EmployeeController {
         return ResponseEntity.ok(managers);
     }
 
-
-
-    // API 5: Add new employee
+    // Add employee
     @PostMapping("/add")
     public ResponseEntity<EmployeeResponseDTO> addEmployee(
+
             @Valid @RequestBody EmployeeRequestDTO requestDTO) {
 
         EmployeeResponseDTO employee =
@@ -85,12 +84,14 @@ public class EmployeeController {
         return ResponseEntity.status(HttpStatus.CREATED).body(employee);
     }
 
-
-
-    // API 6: Update Employee
+    //  Update employee
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponseDTO> updateEmployee(
-            @PathVariable Integer id,
+
+            @PathVariable
+            @Positive(message = "Employee ID must be positive")
+            Integer id,
+
             @Valid @RequestBody EmployeeRequestDTO requestDTO) {
 
         EmployeeResponseDTO employee =
@@ -98,5 +99,4 @@ public class EmployeeController {
 
         return ResponseEntity.ok(employee);
     }
-
 }

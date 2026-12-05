@@ -1,19 +1,22 @@
 package com.classicbusinessmodel.classicbusinessmodel.service.impl;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.EmployeeRequestDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.EmployeeResponseDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.ManagerResponseDTO;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Office;
 import com.classicbusinessmodel.classicbusinessmodel.exception.ResourceNotFoundException;
+import com.classicbusinessmodel.classicbusinessmodel.repository.EmployeeRepository;
+import com.classicbusinessmodel.classicbusinessmodel.repository.OfficeRepository;
+import com.classicbusinessmodel.classicbusinessmodel.service.EmployeeService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.classicbusinessmodel.classicbusinessmodel.service.EmployeeService;
-import com.classicbusinessmodel.classicbusinessmodel.repository.EmployeeRepository;
-import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
-import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeResponseDTO;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.ArrayList;
 import java.util.List;
-import com.classicbusinessmodel.classicbusinessmodel.dto.ManagerResponseDTO;
-import com.classicbusinessmodel.classicbusinessmodel.repository.OfficeRepository;
-import com.classicbusinessmodel.classicbusinessmodel.entity.Office;
-import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeRequestDTO;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
@@ -21,22 +24,29 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final OfficeRepository officeRepository;
 
-    public EmployeeServiceImpl(EmployeeRepository employeeRepository , OfficeRepository officeRepository) {
+    public EmployeeServiceImpl(
+            EmployeeRepository employeeRepository,
+            OfficeRepository officeRepository) {
 
         this.employeeRepository = employeeRepository;
-        this.officeRepository=officeRepository;
+        this.officeRepository = officeRepository;
     }
 
-    //  Get all employees with search and pagination
+    // API 1: Get all employees with search and pagination
     @Override
     @Transactional(readOnly = true)
-    public Page<EmployeeResponseDTO> getAllEmployees(String keyword, Pageable pageable) {
+    public Page<EmployeeResponseDTO> getAllEmployees(
+            String keyword,
+            Pageable pageable) {
 
-        Page<Employee>employees;
+        Page<Employee> employees;
 
         if (keyword == null || keyword.trim().isEmpty()) {
+
             employees = employeeRepository.findAll(pageable);
+
         } else {
+
             String search = keyword.trim();
 
             employees = employeeRepository
@@ -44,36 +54,10 @@ public class EmployeeServiceImpl implements EmployeeService {
                             search, search, search, search, pageable);
         }
 
-        return employees.map(employee -> {
-
-            EmployeeResponseDTO dto = new EmployeeResponseDTO();
-
-            dto.setEmployeeNumber(employee.getEmployeeNumber());
-            dto.setFirstName(employee.getFirstName());
-            dto.setLastName(employee.getLastName());
-            dto.setExtension(employee.getExtension());
-            dto.setEmail(employee.getEmail());
-            dto.setJobTitle(employee.getJobTitle());
-
-            if (employee.getOffice() != null) {
-                dto.setOfficeCity(employee.getOffice().getCity());
-            }
-
-            if (employee.getManager() != null) {
-                dto.setManagerName(
-                        employee.getManager().getFirstName() + " " +
-                                employee.getManager().getLastName()
-                );
-            }
-
-            return dto;
-        });
-
-
+        return employees.map(this::convertToResponseDTO);
     }
 
-
-    //  Get employee by employee number
+    // API 2: Get employee by employee number
     @Override
     @Transactional(readOnly = true)
     public EmployeeResponseDTO getEmployeeById(Integer employeeNumber) {
@@ -83,31 +67,10 @@ public class EmployeeServiceImpl implements EmployeeService {
                         "Employee not found with ID: " + employeeNumber
                 ));
 
-        EmployeeResponseDTO dto = new EmployeeResponseDTO();
-        dto.setEmployeeNumber(employee.getEmployeeNumber());
-        dto.setFirstName(employee.getFirstName());
-        dto.setLastName(employee.getLastName());
-        dto.setExtension(employee.getExtension());
-        dto.setEmail(employee.getEmail());
-        dto.setJobTitle(employee.getJobTitle());
-
-        dto.setOfficeCity(
-                employee.getOffice() != null ? employee.getOffice().getCity() : null
-        );
-
-        dto.setManagerName(
-                employee.getManager() != null
-                        ? employee.getManager().getFirstName() + " " +
-                        employee.getManager().getLastName()
-                        : null
-        );
-
-        return dto;
+        return convertToResponseDTO(employee);
     }
 
-
-
-    // API 4: Get All Managers
+    // API 3: Get all managers
     @Override
     @Transactional(readOnly = true)
     public List<ManagerResponseDTO> getAllManagers() {
@@ -154,14 +117,22 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
 
-
-
-    // API 5: Add Employee
+    // API 4: Add employee
     @Override
     @Transactional
     public EmployeeResponseDTO addEmployee(EmployeeRequestDTO requestDTO) {
 
-        Employee employee = new Employee();
+        // Clean input values
+        String email = requestDTO.getEmail().trim();
+
+        // Check duplicate email
+        if (employeeRepository.existsByEmailIgnoreCase(email)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email already exists"
+            );
+        }
 
         // Generate employee number
         Employee lastEmployee =
@@ -171,32 +142,23 @@ public class EmployeeServiceImpl implements EmployeeService {
                 ? 1001
                 : lastEmployee.getEmployeeNumber() + 1;
 
+        Employee employee = new Employee();
+
         employee.setEmployeeNumber(nextEmployeeNumber);
 
-
-
-//        Deubug
-        System.out.println("Manager ID received: " +
-                requestDTO.getManagerNumber());
-
-        System.out.println("Manager exists: " +
-                employeeRepository.existsById(requestDTO.getManagerNumber()));
-
-//        Temp
-
-
-
         // Set employee details
-        employee.setFirstName(requestDTO.getFirstName());
-        employee.setLastName(requestDTO.getLastName());
-        employee.setExtension(requestDTO.getExtension());
-        employee.setEmail(requestDTO.getEmail());
-        employee.setJobTitle(requestDTO.getJobTitle());
+        employee.setFirstName(requestDTO.getFirstName().trim());
+        employee.setLastName(requestDTO.getLastName().trim());
+        employee.setExtension(requestDTO.getExtension().trim());
+        employee.setEmail(email);
+        employee.setJobTitle(requestDTO.getJobTitle().trim());
 
         // Find and set office
-        Office office = officeRepository.findById(requestDTO.getOfficeCode())
+        String officeCode = requestDTO.getOfficeCode().trim();
+
+        Office office = officeRepository.findById(officeCode)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Office not found with code: " + requestDTO.getOfficeCode()
+                        "Office not found with code: " + officeCode
                 ));
 
         employee.setOffice(office);
@@ -205,33 +167,32 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (requestDTO.getManagerNumber() != null) {
 
             if (nextEmployeeNumber.equals(requestDTO.getManagerNumber())) {
+
                 throw new IllegalArgumentException(
                         "Employee cannot be their own manager"
                 );
             }
 
-            System.out.println("Manager ID received: " + requestDTO.getManagerNumber());
-            System.out.println("Manager exists: " +
-                    employeeRepository.existsById(requestDTO.getManagerNumber()));
-
             Employee manager = employeeRepository.findById(
                     requestDTO.getManagerNumber()
             ).orElseThrow(() -> new ResourceNotFoundException(
-                    "Manager not found with ID: " + requestDTO.getManagerNumber()
+                    "Manager not found with ID: "
+                            + requestDTO.getManagerNumber()
             ));
 
             employee.setManager(manager);
+
+        } else {
+
+            employee.setManager(null);
         }
 
         Employee savedEmployee = employeeRepository.save(employee);
 
         return convertToResponseDTO(savedEmployee);
-
-
     }
 
-
-    // API 6: Update Employee
+    // API 5: Update employee
     @Override
     @Transactional
     public EmployeeResponseDTO updateEmployee(
@@ -243,22 +204,33 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee not found with ID: " + employeeNumber
                 ));
-        System.out.println("Database: " +
-                employeeRepository.count());
 
-        System.out.println("Employee 1002 exists: " +
-                employeeRepository.existsById(1002));
+        // Clean email
+        String email = requestDTO.getEmail().trim();
+
+        // Check duplicate email excluding current employee
+        if (employeeRepository.existsByEmailIgnoreCaseAndEmployeeNumberNot(
+                email, employeeNumber)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email already belongs to another employee"
+            );
+        }
+
         // Update employee details
-        employee.setFirstName(requestDTO.getFirstName());
-        employee.setLastName(requestDTO.getLastName());
-        employee.setExtension(requestDTO.getExtension());
-        employee.setEmail(requestDTO.getEmail());
-        employee.setJobTitle(requestDTO.getJobTitle());
+        employee.setFirstName(requestDTO.getFirstName().trim());
+        employee.setLastName(requestDTO.getLastName().trim());
+        employee.setExtension(requestDTO.getExtension().trim());
+        employee.setEmail(email);
+        employee.setJobTitle(requestDTO.getJobTitle().trim());
 
         // Update office
-        Office office = officeRepository.findById(requestDTO.getOfficeCode())
+        String officeCode = requestDTO.getOfficeCode().trim();
+
+        Office office = officeRepository.findById(officeCode)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Office not found with code: " + requestDTO.getOfficeCode()
+                        "Office not found with code: " + officeCode
                 ));
 
         employee.setOffice(office);
@@ -267,6 +239,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (requestDTO.getManagerNumber() != null) {
 
             if (employeeNumber.equals(requestDTO.getManagerNumber())) {
+
                 throw new IllegalArgumentException(
                         "Employee cannot be their own manager"
                 );
@@ -275,12 +248,14 @@ public class EmployeeServiceImpl implements EmployeeService {
             Employee manager = employeeRepository.findById(
                     requestDTO.getManagerNumber()
             ).orElseThrow(() -> new ResourceNotFoundException(
-                    "Manager not found with ID: " + requestDTO.getManagerNumber()
+                    "Manager not found with ID: "
+                            + requestDTO.getManagerNumber()
             ));
 
             employee.setManager(manager);
 
         } else {
+
             employee.setManager(null);
         }
 
@@ -288,7 +263,6 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return convertToResponseDTO(updatedEmployee);
     }
-
 
     // Convert Employee Entity into Response DTO
     private EmployeeResponseDTO convertToResponseDTO(Employee employee) {
@@ -317,5 +291,4 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return dto;
     }
-
 }

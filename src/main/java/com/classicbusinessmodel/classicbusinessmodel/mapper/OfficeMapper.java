@@ -3,15 +3,15 @@ package com.classicbusinessmodel.classicbusinessmodel.mapper;
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeRequest;
 import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeResponse;
-import com.classicbusinessmodel.classicbusinessmodel.entity.OfficeEntity;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Office;
 import org.springframework.stereotype.Component;
 
 @Component
 public class OfficeMapper {
 
-    public OfficeEntity toEntity(OfficeRequest request) {
+    public Office toEntity(OfficeRequest request) {
 
-        OfficeEntity office = new OfficeEntity();
+        Office office = new Office();
 
         office.setOfficeCode(request.getOfficeCode());
         office.setCity(request.getCity());
@@ -26,7 +26,7 @@ public class OfficeMapper {
         return office;
     }
 
-    public OfficeResponse toResponse(OfficeEntity office) {
+    public OfficeResponse toResponse(Office office) {
 
         OfficeResponse response = new OfficeResponse();
 

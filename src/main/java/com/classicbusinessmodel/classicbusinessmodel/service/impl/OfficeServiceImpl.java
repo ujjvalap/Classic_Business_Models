@@ -1,9 +1,8 @@
-
 package com.classicbusinessmodel.classicbusinessmodel.service.impl;
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeRequest;
 import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeResponse;
-import com.classicbusinessmodel.classicbusinessmodel.entity.OfficeEntity;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Office;
 import com.classicbusinessmodel.classicbusinessmodel.exception.OfficeNotFoundException;
 import com.classicbusinessmodel.classicbusinessmodel.mapper.OfficeMapper;
 import com.classicbusinessmodel.classicbusinessmodel.repository.OfficeRepository;
@@ -29,7 +28,7 @@ public class OfficeServiceImpl implements OfficeService {
     @Override
     public OfficeResponse createOffice(OfficeRequest request) {
 
-        OfficeEntity office = mapper.toEntity(request);
+        Office office = mapper.toEntity(request);
 
         if (officeRepository.existsById(office.getOfficeCode())) {
             throw new ResponseStatusException(
@@ -38,7 +37,7 @@ public class OfficeServiceImpl implements OfficeService {
             );
         }
 
-        OfficeEntity savedOffice = officeRepository.save(office);
+        Office savedOffice = officeRepository.save(office);
 
         return mapper.toResponse(savedOffice);
     }
@@ -55,7 +54,7 @@ public class OfficeServiceImpl implements OfficeService {
     @Override
     public OfficeResponse getOfficeByCode(String officeCode) {
 
-        OfficeEntity office = officeRepository.findById(officeCode)
+        Office office = officeRepository.findById(officeCode)
                 .orElseThrow(() ->
                         new OfficeNotFoundException(
                                 "Office not found with code: " + officeCode
@@ -68,7 +67,7 @@ public class OfficeServiceImpl implements OfficeService {
     @Override
     public OfficeResponse updateOffice(String officeCode, OfficeRequest request) {
 
-        OfficeEntity existingOffice = officeRepository.findById(officeCode)
+        Office existingOffice = officeRepository.findById(officeCode)
                 .orElseThrow(() ->
                         new OfficeNotFoundException(
                                 "Office not found with code: " + officeCode
@@ -84,7 +83,7 @@ public class OfficeServiceImpl implements OfficeService {
         existingOffice.setPostalCode(request.getPostalCode());
         existingOffice.setTerritory(request.getTerritory());
 
-        OfficeEntity updatedOffice = officeRepository.save(existingOffice);
+        Office updatedOffice = officeRepository.save(existingOffice);
 
         return mapper.toResponse(updatedOffice);
     }

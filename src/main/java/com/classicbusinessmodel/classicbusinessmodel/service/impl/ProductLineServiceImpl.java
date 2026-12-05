@@ -1,5 +1,7 @@
-package com.classicbusinessmodel.classicbusinessmodel.service;
+package com.classicbusinessmodel.classicbusinessmodel.service.impl;
 import java.util.List;
+
+import com.classicbusinessmodel.classicbusinessmodel.service.ProductLineService;
 import org.springframework.stereotype.Service;
 import com.classicbusinessmodel.classicbusinessmodel.dto.productlines.ProductLineDTO;
 import com.classicbusinessmodel.classicbusinessmodel.mapper.ProductLineMapper;

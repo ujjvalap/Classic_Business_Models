@@ -1,5 +1,5 @@
 
-package com.classicbusinessmodel.classicbusinessmodel.dto;
+package com.classicbusinessmodel.classicbusinessmodel.dto.employee;
 
 import lombok.Getter;
 import lombok.Setter;

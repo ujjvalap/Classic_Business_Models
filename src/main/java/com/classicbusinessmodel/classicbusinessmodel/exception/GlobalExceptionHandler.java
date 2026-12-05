@@ -1,70 +1,180 @@
-
 package com.classicbusinessmodel.classicbusinessmodel.exception;
-
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(OfficeNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleOfficeNotFound(
-            OfficeNotFoundException exception) {
+    // Common error response
+    private ErrorResponse createErrorResponse(
+            HttpStatus status,
+            String message,
+            HttpServletRequest request) {
 
-        Map<String, Object> response = new LinkedHashMap<>();
+        return new ErrorResponse(
+                status.value(),
+                message,
+                request.getRequestURI()
+        );
+    }
 
-        response.put("timestamp", LocalDateTime.now());
-        response.put("status", HttpStatus.NOT_FOUND.value());
-        response.put("error", "Not Found");
-        response.put("message", exception.getMessage());
+    // 404: Resource not found
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(
+            ResourceNotFoundException exception,
+            HttpServletRequest request) {
+
+        ErrorResponse response = createErrorResponse(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage(),
+                request
+        );
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, Object>> handleResponseStatus(
-            ResponseStatusException exception) {
+    // 404: Office not found
+    @ExceptionHandler(OfficeNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleOfficeNotFound(
+            OfficeNotFoundException exception,
+            HttpServletRequest request) {
 
-        Map<String, Object> response = new LinkedHashMap<>();
+        ErrorResponse response = createErrorResponse(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage(),
+                request
+        );
 
-        response.put("timestamp", LocalDateTime.now());
-        response.put("status", exception.getStatusCode().value());
-        response.put("error", exception.getStatusCode().toString());
-        response.put("message", exception.getReason());
-
-        return ResponseEntity.status(exception.getStatusCode()).body(response);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
+    // 404: Product not found
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleProductNotFound(
+            ProductNotFoundException exception,
+            HttpServletRequest request) {
+
+        ErrorResponse response = createErrorResponse(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage(),
+                request
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    // 409: Duplicate product
+    @ExceptionHandler(DuplicateProductException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateProduct(
+            DuplicateProductException exception,
+            HttpServletRequest request) {
+
+        ErrorResponse response = createErrorResponse(
+                HttpStatus.CONFLICT,
+                exception.getMessage(),
+                request
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    // Handle ResponseStatusException
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatus(
+            ResponseStatusException exception,
+            HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.valueOf(
+                exception.getStatusCode().value()
+        );
+
+        ErrorResponse response = createErrorResponse(
+                status,
+                exception.getReason() != null
+                        ? exception.getReason()
+                        : "Request failed",
+                request
+        );
+
+        return ResponseEntity.status(status).body(response);
+    }
+
+    // 400: DTO validation errors
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationErrors(
-            MethodArgumentNotValidException exception) {
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request) {
+
+        Map<String, String> validationErrors = new LinkedHashMap<>();
+
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                validationErrors.putIfAbsent(
+                        error.getField(),
+                        error.getDefaultMessage()
+                )
+        );
 
         Map<String, Object> response = new LinkedHashMap<>();
 
-        Map<String, String> validationErrors = exception.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .collect(Collectors.toMap(
-                        error -> error.getField(),
-                        error -> error.getDefaultMessage(),
-                        (first, second) -> first,
-                        LinkedHashMap::new
-                ));
-
-        response.put("timestamp", LocalDateTime.now());
         response.put("status", HttpStatus.BAD_REQUEST.value());
-        response.put("error", "Validation Failed");
-        response.put("messages", validationErrors);
+        response.put("message", "Validation failed");
+        response.put("path", request.getRequestURI());
+        response.put("errors", validationErrors);
 
         return ResponseEntity.badRequest().body(response);
+    }
+
+    // 400: Business validation errors
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(
+            IllegalArgumentException exception,
+            HttpServletRequest request) {
+
+        ErrorResponse response = createErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                exception.getMessage(),
+                request
+        );
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    // 400: Controller parameter validation
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(
+            ConstraintViolationException exception,
+            HttpServletRequest request) {
+
+        ErrorResponse response = createErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                exception.getMessage(),
+                request
+        );
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    // 409: Database constraint violation
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDatabaseConstraint(
+            DataIntegrityViolationException exception,
+            HttpServletRequest request) {
+
+        ErrorResponse response = createErrorResponse(
+                HttpStatus.CONFLICT,
+                "Duplicate data or database constraint violation",
+                request
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 }

@@ -1,4 +1,3 @@
-
 package com.classicbusinessmodel.classicbusinessmodel.exception;
 
 public class OfficeNotFoundException extends RuntimeException {

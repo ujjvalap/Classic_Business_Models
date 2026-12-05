@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "offices")
-public class OfficeEntity {
+public class Office {
 
     @Id
     @NotBlank(message = "Office code is required")
@@ -56,7 +56,7 @@ public class OfficeEntity {
     @Column(name = "territory", nullable = false, length = 10)
     private String territory;
 
-    public OfficeEntity() {
+    public Office() {
     }
 
     public String getOfficeCode() {

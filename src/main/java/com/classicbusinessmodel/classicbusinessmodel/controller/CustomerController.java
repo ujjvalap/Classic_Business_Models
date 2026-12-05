@@ -1,6 +1,4 @@
-
 package com.classicbusinessmodel.classicbusinessmodel.controller;
-
 import com.classicbusinessmodel.classicbusinessmodel.entity.Customer;
 import com.classicbusinessmodel.classicbusinessmodel.service.CustomerService;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +16,7 @@ public class CustomerController {
     private final CustomerService customerService;
 
     public CustomerController(CustomerService customerService) {
+
         this.customerService = customerService;
     }
 

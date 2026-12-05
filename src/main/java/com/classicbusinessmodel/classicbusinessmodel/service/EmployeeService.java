@@ -2,9 +2,9 @@ package com.classicbusinessmodel.classicbusinessmodel.service;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.classicbusinessmodel.classicbusinessmodel.dto.ManagerResponseDTO;
-import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeRequestDTO;
-import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeResponseDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.ManagerResponseDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.EmployeeRequestDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.EmployeeResponseDTO;
 
 public interface EmployeeService {
 

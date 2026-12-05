@@ -7,7 +7,7 @@ import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
 
-    // API 1: Search employees by name, job title, or office city with pagination
+    // Search employees with pagination
     Page<Employee> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrJobTitleContainingIgnoreCaseOrOffice_CityContainingIgnoreCase(
             String firstName,
             String lastName,
@@ -16,10 +16,15 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
             Pageable pageable
     );
 
-
-    // API 3: Find the employee with the highest employee number
+    // Find highest employee number
     Employee findTopByOrderByEmployeeNumberDesc();
 
+    // Check duplicate email during Add
+    boolean existsByEmailIgnoreCase(String email);
 
-
+    // Check duplicate email during Update
+    boolean existsByEmailIgnoreCaseAndEmployeeNumberNot(
+            String email,
+            Integer employeeNumber
+    );
 }
