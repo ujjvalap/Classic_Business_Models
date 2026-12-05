@@ -78,4 +78,19 @@ public class OrderController {
         return orderService.getPaginatedOrdersByStatus(
                 status, page, size);
     }
+
+    // Add new order
+    @PostMapping
+    public Order createOrder(@RequestBody Order order) {
+        return orderService.createOrder(order);
+    }
+
+    // Update existing order
+    @PutMapping("/{orderNumber}")
+    public Order updateOrder(
+            @PathVariable Integer orderNumber,
+            @RequestBody Order order) {
+
+        return orderService.updateOrder(orderNumber, order);
+    }
 }
