@@ -4,17 +4,23 @@ package com.classicbusinessmodel.classicbusinessmodel.controller;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductDetailsDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductRequestDTO;
 import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductResponseDTO;
 import com.classicbusinessmodel.classicbusinessmodel.service.ProductService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -42,6 +48,7 @@ public class ProductController {
         else {
                  products = productService.getAllProducts(pageable);
              }
+             
              return ResponseEntity.ok(products);
     }
 
@@ -70,5 +77,18 @@ public ResponseEntity<ProductDetailsDTO> getProductByCode(@PathVariable String p
 ProductDetailsDTO product =productService.getProductByCode(productCode);
 return ResponseEntity.ok(product);
 }
+
+
+
+    // API 5: Create new product
+    @PostMapping
+    public ResponseEntity<ProductDetailsDTO> createProduct(
+    @Valid @RequestBody ProductRequestDTO requestDTO) {
+
+    ProductDetailsDTO createdProduct =productService.createProduct(requestDTO);
+    return ResponseEntity.status(HttpStatus.CREATED).body(createdProduct);
+
+    }
+
 
 }

@@ -8,22 +8,36 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductDetailsDTO;
+import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductRequestDTO;
 import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductResponseDTO;
 import com.classicbusinessmodel.classicbusinessmodel.mapper.ProductMapper;
+import com.classicbusinessmodel.classicbusinessmodel.repository.ProductLineRepository;
 import com.classicbusinessmodel.classicbusinessmodel.repository.ProductRepository;
 import com.classicbusinessmodel.classicbusinessmodel.entity.Product;
+import com.classicbusinessmodel.classicbusinessmodel.entity.ProductLine;
 
 @Service
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
+    private final ProductLineRepository productLineRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository,ProductMapper productMapper) {
 
+
+    public ProductServiceImpl(
+        ProductRepository productRepository,
+        ProductMapper productMapper,
+        ProductLineRepository productLineRepository) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
-    }
+        this.productLineRepository = productLineRepository;
+        
+
+        }
+
+
+
 
     @Override
     public Page<ProductResponseDTO> getAllProducts(Pageable pageable) {
@@ -55,5 +69,39 @@ public ProductDetailsDTO getProductByCode(String productCode) {
     // Convert Product Entity into ProductDetailsDTO
     return productMapper.toDetailsDTO(product);
 }
+
+
+
+@Override
+public ProductDetailsDTO createProduct(ProductRequestDTO requestDTO) {
+
+    // Check duplicate product code
+    if (productRepository.existsById(requestDTO.getProductCode())) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Product already exists with code: " + requestDTO.getProductCode()
+        );
+    }
+
+    // Find existing product category
+    ProductLine productLine = productLineRepository
+            .findById(requestDTO.getProductLine())
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Product category not found: " + requestDTO.getProductLine()
+            ));
+
+    // Convert DTO into Product Entity
+    Product product = productMapper.toEntity(requestDTO, productLine);
+
+    // Save product in database
+    Product savedProduct = productRepository.save(product);
+
+    // Return created product details
+    return productMapper.toDetailsDTO(savedProduct);
+}
+
+        
+
 
 }
