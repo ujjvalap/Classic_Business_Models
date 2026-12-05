@@ -10,6 +10,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeResponseDTO;
 import com.classicbusinessmodel.classicbusinessmodel.service.EmployeeService;
+import org.springframework.web.bind.annotation.PutMapping;
+
+import java.util.List;
+import com.classicbusinessmodel.classicbusinessmodel.dto.ManagerResponseDTO;
+
+
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.http.HttpStatus;
+import com.classicbusinessmodel.classicbusinessmodel.dto.EmployeeRequestDTO;
 
 @RestController
 @RequestMapping("/api/v1/employees")
@@ -18,6 +29,7 @@ public class EmployeeController {
     private final EmployeeService employeeService;
 
     public EmployeeController(EmployeeService employeeService) {
+
         this.employeeService = employeeService;
     }
 
@@ -50,6 +62,41 @@ public class EmployeeController {
         return ResponseEntity.ok(employee);
     }
 
+    //  Get all managers
+    @GetMapping("/managers")
+    public ResponseEntity<List<ManagerResponseDTO>> getAllManagers() {
 
+        List<ManagerResponseDTO> managers =
+                employeeService.getAllManagers();
+
+        return ResponseEntity.ok(managers);
+    }
+
+
+
+    // API 5: Add new employee
+    @PostMapping("/add")
+    public ResponseEntity<EmployeeResponseDTO> addEmployee(
+            @Valid @RequestBody EmployeeRequestDTO requestDTO) {
+
+        EmployeeResponseDTO employee =
+                employeeService.addEmployee(requestDTO);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(employee);
+    }
+
+
+
+    // API 6: Update Employee
+    @PutMapping("/{id}")
+    public ResponseEntity<EmployeeResponseDTO> updateEmployee(
+            @PathVariable Integer id,
+            @Valid @RequestBody EmployeeRequestDTO requestDTO) {
+
+        EmployeeResponseDTO employee =
+                employeeService.updateEmployee(id, requestDTO);
+
+        return ResponseEntity.ok(employee);
+    }
 
 }

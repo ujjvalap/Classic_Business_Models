@@ -15,12 +15,12 @@ import lombok.NoArgsConstructor;
 @Setter
 @NoArgsConstructor
 public class Employee {
-
     @Id
     @NotNull(message = "Employee number is required")
     @Positive(message = "Employee number must be positive")
     @Column(name = "employeeNumber", nullable = false)
     private Integer employeeNumber;
+
 
     @NotBlank(message = "Last name is required")
     @Size(max = 50)
@@ -50,91 +50,13 @@ public class Employee {
 
     // Many employees belong to one office
     @NotNull(message = "Please select an office")
-<<<<<<< HEAD
-    @ManyToOne
-    @JoinColumn(name = "officeCode")
-    private OfficeEntity office;
-=======
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "officeCode", nullable = false)
     private Office office;
->>>>>>> main
 
     // An employee can report to another employee
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reportsTo")
     private Employee manager;
 
-<<<<<<< HEAD
-    // Default constructor
-    public Employee() {
-    }
-
-    // Getters and Setters
-
-    public Integer getEmployeeNumber() {
-        return employeeNumber;
-    }
-
-    public void setEmployeeNumber(Integer employeeNumber) {
-        this.employeeNumber = employeeNumber;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getExtension() {
-        return extension;
-    }
-
-    public void setExtension(String extension) {
-        this.extension = extension;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getJobTitle() {
-        return jobTitle;
-    }
-
-    public void setJobTitle(String jobTitle) {
-        this.jobTitle = jobTitle;
-    }
-
-    public OfficeEntity getOffice() {
-        return office;
-    }
-
-    public void setOffice(OfficeEntity office) {
-        this.office = office;
-    }
-
-    public Employee getManager() {
-        return manager;
-    }
-
-    public void setManager(Employee manager) {
-        this.manager = manager;
-    }
-=======
->>>>>>> main
 }
