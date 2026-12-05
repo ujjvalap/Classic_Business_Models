@@ -14,4 +14,6 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     Customer findByCustomerNumber(Integer customerNumber);
 
     List<Customer> findByCustomerNumberBetween(Integer from, Integer to);
+
+
 }

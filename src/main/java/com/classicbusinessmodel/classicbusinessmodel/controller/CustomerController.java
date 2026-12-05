@@ -4,6 +4,10 @@ package com.classicbusinessmodel.classicbusinessmodel.controller;
 import com.classicbusinessmodel.classicbusinessmodel.entity.Customer;
 import com.classicbusinessmodel.classicbusinessmodel.service.CustomerService;
 import org.springframework.web.bind.annotation.*;
+import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -45,5 +49,14 @@ public class CustomerController {
             @RequestParam Integer to) {
 
         return customerService.filterByCustomerNumberRange(from, to);
+    }
+
+    @PostMapping
+    public ResponseEntity<Customer> addCustomer(
+            @Valid @RequestBody CustomerRequest customerRequest) {
+
+        Customer savedCustomer = customerService.addCustomer(customerRequest);
+
+        return new ResponseEntity<>(savedCustomer, HttpStatus.CREATED);
     }
 }
