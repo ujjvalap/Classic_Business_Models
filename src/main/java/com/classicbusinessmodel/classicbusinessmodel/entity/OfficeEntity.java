@@ -1,3 +1,4 @@
+
 package com.classicbusinessmodel.classicbusinessmodel.entity;
 
 import jakarta.persistence.Column;
@@ -12,44 +13,46 @@ import jakarta.validation.constraints.Size;
 public class OfficeEntity {
 
     @Id
+    @NotBlank(message = "Office code is required")
+    @Size(max = 10, message = "Office code cannot exceed 10 characters")
     @Column(name = "officeCode", nullable = false, length = 10)
     private String officeCode;
 
     @NotBlank(message = "City is required")
-    @Size(max = 50)
+    @Size(max = 50, message = "City cannot exceed 50 characters")
     @Column(name = "city", nullable = false, length = 50)
     private String city;
 
-    @NotBlank(message = "Phone number is required")
-    @Size(max = 50)
+    @NotBlank(message = "Phone is required")
+    @Size(max = 50, message = "Phone cannot exceed 50 characters")
     @Column(name = "phone", nullable = false, length = 50)
     private String phone;
 
     @NotBlank(message = "Address line 1 is required")
-    @Size(max = 50)
+    @Size(max = 50, message = "Address line 1 cannot exceed 50 characters")
     @Column(name = "addressLine1", nullable = false, length = 50)
     private String addressLine1;
 
-    @Size(max = 50)
+    @Size(max = 50, message = "Address line 2 cannot exceed 50 characters")
     @Column(name = "addressLine2", length = 50)
     private String addressLine2;
 
-    @Size(max = 50)
+    @Size(max = 50, message = "State cannot exceed 50 characters")
     @Column(name = "state", length = 50)
     private String state;
 
     @NotBlank(message = "Country is required")
-    @Size(max = 50)
+    @Size(max = 50, message = "Country cannot exceed 50 characters")
     @Column(name = "country", nullable = false, length = 50)
     private String country;
 
     @NotBlank(message = "Postal code is required")
-    @Size(max = 15)
+    @Size(max = 15, message = "Postal code cannot exceed 15 characters")
     @Column(name = "postalCode", nullable = false, length = 15)
     private String postalCode;
 
     @NotBlank(message = "Territory is required")
-    @Size(max = 10)
+    @Size(max = 10, message = "Territory cannot exceed 10 characters")
     @Column(name = "territory", nullable = false, length = 10)
     private String territory;
 

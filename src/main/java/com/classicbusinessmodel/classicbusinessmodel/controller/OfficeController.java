@@ -5,6 +5,8 @@ import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeRequest;
 import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeResponse;
 import com.classicbusinessmodel.classicbusinessmodel.service.OfficeService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +25,7 @@ public class OfficeController {
 
     @PostMapping
     public ResponseEntity<OfficeResponse> createOffice(
-            @RequestBody OfficeRequest request) {
+            @Valid @RequestBody OfficeRequest request) {
 
         OfficeResponse response = officeService.createOffice(request);
 
@@ -48,7 +50,7 @@ public class OfficeController {
     @PutMapping("/{officeCode}")
     public ResponseEntity<OfficeResponse> updateOffice(
             @PathVariable String officeCode,
-            @RequestBody OfficeRequest request) {
+            @Valid @RequestBody OfficeRequest request) {
 
         return ResponseEntity.ok(
                 officeService.updateOffice(officeCode, request)
