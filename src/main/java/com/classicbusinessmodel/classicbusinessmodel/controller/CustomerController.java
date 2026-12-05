@@ -8,6 +8,7 @@ import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerReques
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerUpdateRequest;
 
 import java.util.List;
 
@@ -58,5 +59,19 @@ public class CustomerController {
         Customer savedCustomer = customerService.addCustomer(customerRequest);
 
         return new ResponseEntity<>(savedCustomer, HttpStatus.CREATED);
+    }
+
+    // Screen 3: Update existing customer
+    @PutMapping("/{customerNumber}")
+    public ResponseEntity<Customer> updateCustomer(
+            @PathVariable Integer customerNumber,
+            @Valid @RequestBody CustomerUpdateRequest customerUpdateRequest) {
+
+        Customer updatedCustomer = customerService.updateCustomer(
+                customerNumber,
+                customerUpdateRequest
+        );
+
+        return ResponseEntity.ok(updatedCustomer);
     }
 }
