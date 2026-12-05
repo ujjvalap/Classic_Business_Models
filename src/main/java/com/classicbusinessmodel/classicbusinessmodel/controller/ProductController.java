@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+
+import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductDetailsDTO;
 import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductResponseDTO;
 import com.classicbusinessmodel.classicbusinessmodel.service.ProductService;
 
@@ -25,7 +27,6 @@ public class ProductController {
     }
 
     @GetMapping
-    
     public ResponseEntity<Page<ProductResponseDTO>> getAllProducts(
 
             @RequestParam(defaultValue = "0") int page,
@@ -48,8 +49,8 @@ public class ProductController {
 
 
 // API 3: Get products by selected product line/category
-@GetMapping("/by-line/{productLine}")
-public ResponseEntity<Page<ProductResponseDTO>> getProductsByProductLine(
+    @GetMapping("/by-line/{productLine}")
+    public ResponseEntity<Page<ProductResponseDTO>> getProductsByProductLine(
 
         @PathVariable String productLine,
         @RequestParam(defaultValue = "0") int page,
@@ -61,6 +62,13 @@ public ResponseEntity<Page<ProductResponseDTO>> getProductsByProductLine(
     // Fetch products by selected category
     Page<ProductResponseDTO> products =productService.getProductsByProductLine(productLine, pageable);
     return ResponseEntity.ok(products);
+}
+
+// API 4: Get Product By ID
+@GetMapping("/{productCode}")
+public ResponseEntity<ProductDetailsDTO> getProductByCode(@PathVariable String productCode) {
+ProductDetailsDTO product =productService.getProductByCode(productCode);
+return ResponseEntity.ok(product);
 }
 
 }

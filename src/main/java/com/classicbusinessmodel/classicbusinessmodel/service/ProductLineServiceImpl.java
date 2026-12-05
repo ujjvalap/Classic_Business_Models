@@ -22,8 +22,8 @@ public class ProductLineServiceImpl implements ProductLineService {
     public List<ProductLineDTO> getAllProductLines() {
 
         return productLineRepository.findAll()
-                .stream()
-                .map(productLineMapper::toDTO)
-                .toList();
+        .stream()
+        .map(productLineMapper::toDTO)
+        .toList();
     }
 }
