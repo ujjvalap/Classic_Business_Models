@@ -12,9 +12,7 @@ public class ProductLineServiceImpl implements ProductLineService {
     private final ProductLineRepository productLineRepository;
     private final ProductLineMapper productLineMapper;
 
-    public ProductLineServiceImpl(
-            ProductLineRepository productLineRepository,
-            ProductLineMapper productLineMapper) {
+    public ProductLineServiceImpl(ProductLineRepository productLineRepository,ProductLineMapper productLineMapper) {
 
         this.productLineRepository = productLineRepository;
         this.productLineMapper = productLineMapper;
@@ -24,8 +22,8 @@ public class ProductLineServiceImpl implements ProductLineService {
     public List<ProductLineDTO> getAllProductLines() {
 
         return productLineRepository.findAll()
-                .stream()
-                .map(productLineMapper::toDTO)
-                .toList();
+        .stream()
+        .map(productLineMapper::toDTO)
+        .toList();
     }
 }

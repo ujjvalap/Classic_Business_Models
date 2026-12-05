@@ -46,5 +46,6 @@ public class Product {
 
     @Column(name = "MSRP")
     private BigDecimal msrp;
+    
 
 }

@@ -59,5 +59,4 @@ public class Employee {
     @JoinColumn(name = "reportsTo")
     private Employee manager;
 
-
 }

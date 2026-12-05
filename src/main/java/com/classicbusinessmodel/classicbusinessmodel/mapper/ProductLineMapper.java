@@ -19,10 +19,9 @@ public class ProductLineMapper {
         dto.setProductLine(productLine.getProductLine());
         dto.setTextDescription(productLine.getTextDescription());
 
+        
         if (productLine.getImage() != null) {
-            dto.setImage(
-                Base64.getEncoder().encodeToString(productLine.getImage())
-            );
+            dto.setImage(Base64.getEncoder().encodeToString(productLine.getImage()));
         }
 
         return dto;
