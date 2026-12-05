@@ -1,8 +1,8 @@
 
 package com.classicbusinessmodel.classicbusinessmodel.controller;
 
-import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeRequest;
-import com.classicbusinessmodel.classicbusinessmodel.DTO.Office.OfficeResponse;
+import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeRequest;
+import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeResponse;
 import com.classicbusinessmodel.classicbusinessmodel.service.OfficeService;
 
 import jakarta.validation.Valid;
