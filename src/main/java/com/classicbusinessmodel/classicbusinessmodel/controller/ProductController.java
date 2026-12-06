@@ -1,5 +1,6 @@
 
 package com.classicbusinessmodel.classicbusinessmodel.controller;
+import org.springframework.web.bind.annotation.CrossOrigin; 
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,6 +23,10 @@ import com.classicbusinessmodel.classicbusinessmodel.dto.product.ProductResponse
 import com.classicbusinessmodel.classicbusinessmodel.service.ProductService;
 
 import jakarta.validation.Valid;
+
+@CrossOrigin(origins = "http://localhost:8081")
+
+
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -48,26 +54,37 @@ public class ProductController {
         else {
                  products = productService.getAllProducts(pageable);
              }
-             
+
              return ResponseEntity.ok(products);
     }
 
 
 
 
-// API 3: Get products by selected product line/category
-    @GetMapping("/by-line/{productLine}")
-    public ResponseEntity<Page<ProductResponseDTO>> getProductsByProductLine(
+// API 3: Get products by selected product line/category with search
+@GetMapping("/by-line/{productLine}")
+public ResponseEntity<Page<ProductResponseDTO>> getProductsByProductLine(
 
         @PathVariable String productLine,
         @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "5") int size) {
+        @RequestParam(defaultValue = "5") int size,
+        @RequestParam(required = false) String search) {
 
-    // Create pagination request
     Pageable pageable = PageRequest.of(page, size);
 
-    // Fetch products by selected category
-    Page<ProductResponseDTO> products =productService.getProductsByProductLine(productLine, pageable);
+    Page<ProductResponseDTO> products;
+
+    if (search != null && !search.trim().isEmpty()) {
+
+        products = productService.searchProductsByProductLine(
+                productLine, search.trim(), pageable);
+
+    } else {
+
+        products = productService.getProductsByProductLine(
+                productLine, pageable);
+    }
+
     return ResponseEntity.ok(products);
 }
 
@@ -89,6 +106,13 @@ return ResponseEntity.ok(product);
     return ResponseEntity.status(HttpStatus.CREATED).body(createdProduct);
 
     }
+
+    // API 6: Update existing product
+@PutMapping("/{productCode}")
+public ResponseEntity<ProductDetailsDTO> updateProduct(@PathVariable String productCode,
+@Valid @RequestBody ProductRequestDTO requestDTO) {ProductDetailsDTO updatedProduct =productService.updateProduct(productCode, requestDTO);
+    return ResponseEntity.ok(updatedProduct);
+}
 
 
 }

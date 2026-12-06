@@ -69,5 +69,21 @@ public Product toEntity(ProductRequestDTO dto, ProductLine productLine) {
     return product;
 }
 
+// API 6: Update existing product details
+public void updateProductFromDTO(
+        ProductRequestDTO dto,
+        Product product,
+        ProductLine productLine) {
+
+    product.setProductName(dto.getProductName());
+    product.setProductLine(productLine);
+    product.setProductScale(dto.getProductScale());
+    product.setProductVendor(dto.getProductVendor());
+    product.setProductDescription(dto.getProductDescription());
+    product.setQuantityInStock(dto.getQuantityInStock());
+    product.setBuyPrice(dto.getBuyPrice());
+    product.setMsrp(dto.getMsrp());
+}
+
 
 }
