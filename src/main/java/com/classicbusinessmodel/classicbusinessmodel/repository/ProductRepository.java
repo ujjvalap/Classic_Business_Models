@@ -17,5 +17,8 @@ public interface ProductRepository extends JpaRepository<Product, String> {
 
     // API 3: Get products by selected product line/category
        Page<Product> findByProductLine_ProductLine(String productLine, Pageable pageable);
+       
+       Page<Product> findByProductLine_ProductLineAndProductNameContainingIgnoreCase(
+        String productLine, String search, Pageable pageable);
 
 }
