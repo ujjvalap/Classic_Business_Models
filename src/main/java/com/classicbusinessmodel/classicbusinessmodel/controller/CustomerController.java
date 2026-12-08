@@ -7,7 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerUpdateRequest;
-
+import com.classicbusinessmodel.classicbusinessmodel.dto.customer.details.CustomerDetailsResponse;
 import java.util.List;
 
 @RestController
@@ -73,4 +73,15 @@ public class CustomerController {
 
         return ResponseEntity.ok(updatedCustomer);
     }
+    // Screen 4: Get complete customer details
+    @GetMapping("/{customerNumber}/details")
+    public ResponseEntity<CustomerDetailsResponse> getCustomerDetails(
+            @PathVariable Integer customerNumber) {
+
+        CustomerDetailsResponse response =
+                customerService.getCustomerDetails(customerNumber);
+
+        return ResponseEntity.ok(response);
+    }
+
 }

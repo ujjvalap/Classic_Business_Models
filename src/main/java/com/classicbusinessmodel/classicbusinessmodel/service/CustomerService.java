@@ -5,6 +5,7 @@ import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerReques
 import com.classicbusinessmodel.classicbusinessmodel.entity.Customer;
 import com.classicbusinessmodel.classicbusinessmodel.dto.customer.CustomerUpdateRequest;
 import java.util.List;
+import com.classicbusinessmodel.classicbusinessmodel.dto.customer.details.CustomerDetailsResponse;
 
 public interface CustomerService {
 
@@ -22,5 +23,6 @@ public interface CustomerService {
 
     List<Customer> filterByCustomerNumberRange(Integer from, Integer to);
 
+    CustomerDetailsResponse getCustomerDetails(Integer customerNumber);
 
 }

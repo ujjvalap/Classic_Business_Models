@@ -11,16 +11,45 @@ import org.springframework.stereotype.Service;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.classicbusinessmodel.classicbusinessmodel.dto.customer.details.CustomerDetailsResponse;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Order;
+import com.classicbusinessmodel.classicbusinessmodel.entity.OrderDetails;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Payment;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Product;
+import com.classicbusinessmodel.classicbusinessmodel.repository.EmployeeRepository;
+import com.classicbusinessmodel.classicbusinessmodel.repository.OrderRepository;
+import com.classicbusinessmodel.classicbusinessmodel.repository.OrderDetailsRepository;
+import com.classicbusinessmodel.classicbusinessmodel.repository.ProductRepository;
+import com.classicbusinessmodel.classicbusinessmodel.repository.PaymentRepository;
+import java.util.ArrayList;
+import java.util.Objects;
 import java.util.List;
 
 @Service
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final EmployeeRepository employeeRepository;
+    private final OrderRepository orderRepository;
+    private final OrderDetailsRepository orderDetailsRepository;
+    private final ProductRepository productRepository;
+    private final PaymentRepository paymentRepository;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository) {
+    public CustomerServiceImpl(
+            CustomerRepository customerRepository,
+            EmployeeRepository employeeRepository,
+            OrderRepository orderRepository,
+            OrderDetailsRepository orderDetailsRepository,
+            ProductRepository productRepository,
+            PaymentRepository paymentRepository) {
+
         this.customerRepository = customerRepository;
+        this.employeeRepository = employeeRepository;
+        this.orderRepository = orderRepository;
+        this.orderDetailsRepository = orderDetailsRepository;
+        this.productRepository = productRepository;
+        this.paymentRepository = paymentRepository;
     }
 
     // Screen 1: Get all customers
@@ -129,4 +158,133 @@ public class CustomerServiceImpl implements CustomerService {
             );
         }
     }
+
+    @Override
+    public CustomerDetailsResponse getCustomerDetails(Integer customerNumber) {
+
+        // 1. Fetch customer
+        Customer customer = customerRepository.findByCustomerNumber(customerNumber);
+
+        if (customer == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Customer not found with number: " + customerNumber
+            );
+        }
+
+        // 2. Fetch assigned Sales Representative
+        CustomerDetailsResponse.SalesRepresentativeInfo salesRep = null;
+
+        if (customer.getSalesRepEmployeeNumber() != null) {
+
+            Employee employee = employeeRepository
+                    .findById(customer.getSalesRepEmployeeNumber())
+                    .orElse(null);
+
+            if (employee != null) {
+                salesRep = new CustomerDetailsResponse.SalesRepresentativeInfo(
+                        employee.getEmployeeNumber(),
+                        employee.getFirstName(),
+                        employee.getLastName(),
+                        employee.getEmail(),
+                        employee.getJobTitle()
+                );
+            }
+        }
+
+        // 3. Fetch customer orders and purchased products
+        List<CustomerDetailsResponse.OrderInfo> orderList = new ArrayList<>();
+
+        List<Order> orders = orderRepository.findByCustomerNumber(customerNumber);
+
+        for (Order order : orders) {
+
+            List<CustomerDetailsResponse.ProductInfo> productList =
+                    new ArrayList<>();
+
+            List<OrderDetails> orderDetailsList =
+                    orderDetailsRepository
+                            .findById_OrderNumberOrderByOrderLineNumberAsc(
+                                    order.getOrderNumber()
+                            );
+
+            for (OrderDetails detail : orderDetailsList) {
+
+                Product product = productRepository
+                        .findById(detail.getId().getProductCode())
+                        .orElse(null);
+
+                if (product != null) {
+                    productList.add(
+                            new CustomerDetailsResponse.ProductInfo(
+                                    product.getProductCode(),
+                                    product.getProductName(),
+                                    detail.getQuantityOrdered(),
+                                    detail.getPriceEach(),
+                                    detail.getOrderLineNumber()
+                            )
+                    );
+                }
+            }
+
+            orderList.add(
+                    new CustomerDetailsResponse.OrderInfo(
+                            order.getOrderNumber(),
+                            order.getOrderDate(),
+                            order.getRequiredDate(),
+                            order.getShippedDate(),
+                            order.getStatus(),
+                            order.getComments(),
+                            productList
+                    )
+            );
+        }
+
+        // 4. Fetch customer payment history
+        List<CustomerDetailsResponse.PaymentInfo> paymentList =
+                new ArrayList<>();
+
+        List<Payment> payments =
+                paymentRepository
+                        .findById_CustomerNumberOrderByPaymentDateDesc(
+                                customerNumber
+                        );
+
+        for (Payment payment : payments) {
+            paymentList.add(
+                    new CustomerDetailsResponse.PaymentInfo(
+                            payment.getId().getCheckNumber(),
+                            payment.getPaymentDate(),
+                            payment.getAmount()
+                    )
+            );
+        }
+
+        // 5. Prepare customer information
+        CustomerDetailsResponse.CustomerInfo customerInfo =
+                new CustomerDetailsResponse.CustomerInfo(
+                        customer.getCustomerNumber(),
+                        customer.getCustomerName(),
+                        customer.getContactFirstName(),
+                        customer.getContactLastName(),
+                        customer.getPhone(),
+                        customer.getAddressLine1(),
+                        customer.getAddressLine2(),
+                        customer.getCity(),
+                        customer.getState(),
+                        customer.getPostalCode(),
+                        customer.getCountry(),
+                        customer.getCreditLimit()
+                );
+
+        // 6. Return complete customer details
+        return new CustomerDetailsResponse(
+                customerInfo,
+                salesRep,
+                orderList,
+                paymentList
+        );
+    }
+
+
 }
