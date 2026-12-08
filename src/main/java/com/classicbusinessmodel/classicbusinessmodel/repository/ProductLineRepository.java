@@ -1,5 +1,12 @@
+
 package com.classicbusinessmodel.classicbusinessmodel.repository;
 
-public class ProductLineRepository {
-    
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.classicbusinessmodel.classicbusinessmodel.entity.ProductLine;
+
+@Repository
+public interface ProductLineRepository extends JpaRepository<ProductLine, String> {
+
 }

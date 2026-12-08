@@ -1,0 +1,45 @@
+
+package com.classicbusinessmodel.classicbusinessmodel.mapper;
+
+import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeRequest;
+import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeResponse;
+import com.classicbusinessmodel.classicbusinessmodel.entity.Office;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OfficeMapper {
+
+    public Office toEntity(OfficeRequest request) {
+
+        Office office = new Office();
+
+        office.setOfficeCode(request.getOfficeCode());
+        office.setCity(request.getCity());
+        office.setPhone(request.getPhone());
+        office.setAddressLine1(request.getAddressLine1());
+        office.setAddressLine2(request.getAddressLine2());
+        office.setState(request.getState());
+        office.setCountry(request.getCountry());
+        office.setPostalCode(request.getPostalCode());
+        office.setTerritory(request.getTerritory());
+
+        return office;
+    }
+
+    public OfficeResponse toResponse(Office office) {
+
+        OfficeResponse response = new OfficeResponse();
+
+        response.setOfficeCode(office.getOfficeCode());
+        response.setCity(office.getCity());
+        response.setPhone(office.getPhone());
+        response.setAddressLine1(office.getAddressLine1());
+        response.setAddressLine2(office.getAddressLine2());
+        response.setState(office.getState());
+        response.setCountry(office.getCountry());
+        response.setPostalCode(office.getPostalCode());
+        response.setTerritory(office.getTerritory());
+
+        return response;
+    }
+}

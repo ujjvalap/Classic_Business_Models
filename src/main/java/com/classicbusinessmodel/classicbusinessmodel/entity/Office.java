@@ -1,44 +1,60 @@
 
 package com.classicbusinessmodel.classicbusinessmodel.entity;
 
-import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "offices")
 public class Office {
 
     @Id
-    @Column(name = "officeCode", length = 10)
+    @NotBlank(message = "Office code is required")
+    @Size(max = 10, message = "Office code cannot exceed 10 characters")
+    @Column(name = "officeCode", nullable = false, length = 10)
     private String officeCode;
 
+    @NotBlank(message = "City is required")
+    @Size(max = 50, message = "City cannot exceed 50 characters")
     @Column(name = "city", nullable = false, length = 50)
     private String city;
 
+    @NotBlank(message = "Phone is required")
+    @Size(max = 50, message = "Phone cannot exceed 50 characters")
     @Column(name = "phone", nullable = false, length = 50)
     private String phone;
 
+    @NotBlank(message = "Address line 1 is required")
+    @Size(max = 50, message = "Address line 1 cannot exceed 50 characters")
     @Column(name = "addressLine1", nullable = false, length = 50)
     private String addressLine1;
 
+    @Size(max = 50, message = "Address line 2 cannot exceed 50 characters")
     @Column(name = "addressLine2", length = 50)
     private String addressLine2;
 
+    @Size(max = 50, message = "State cannot exceed 50 characters")
     @Column(name = "state", length = 50)
     private String state;
 
+    @NotBlank(message = "Country is required")
+    @Size(max = 50, message = "Country cannot exceed 50 characters")
     @Column(name = "country", nullable = false, length = 50)
     private String country;
 
+    @NotBlank(message = "Postal code is required")
+    @Size(max = 15, message = "Postal code cannot exceed 15 characters")
     @Column(name = "postalCode", nullable = false, length = 15)
     private String postalCode;
 
+    @NotBlank(message = "Territory is required")
+    @Size(max = 10, message = "Territory cannot exceed 10 characters")
     @Column(name = "territory", nullable = false, length = 10)
     private String territory;
-
-    @OneToMany(mappedBy = "office", fetch = FetchType.LAZY)
-    private List<Employee> employees = new ArrayList<>();
 
     public Office() {
     }
@@ -114,13 +130,4 @@ public class Office {
     public void setTerritory(String territory) {
         this.territory = territory;
     }
-
-    public List<Employee> getEmployees() {
-        return employees;
-    }
-
-    public void setEmployees(List<Employee> employees) {
-        this.employees = employees;
-    }
 }
-
