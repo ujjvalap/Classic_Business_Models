@@ -20,16 +20,14 @@ public class ProductLineController {
     public ProductLineController(ProductLineService productLineService) {
         this.productLineService = productLineService;
     }
+        
 
     // Get all product categories
     @GetMapping
     public ResponseEntity<List<ProductLineDTO>> getAllProductLines() {
-
         List<ProductLineDTO> productLines = productLineService.getAllProductLines();
-
         return ResponseEntity.ok(productLines);
     }
-
 }
 
 
