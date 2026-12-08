@@ -25,8 +25,16 @@ public class Product {
     private String productName;
 
     // Many Products belong to One ProductLine
+//    @ManyToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(name = "productLine", referencedColumnName = "productLine")
+//    private ProductLine productLine;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "productLine", referencedColumnName = "productLine")
+    @JoinColumn(
+            name = "productLine",
+            referencedColumnName = "productLine",
+            columnDefinition = "VARCHAR(50)"
+    )
     private ProductLine productLine;
 
     @Column(name = "productScale", length = 10)

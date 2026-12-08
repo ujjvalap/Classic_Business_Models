@@ -14,9 +14,9 @@ import lombok.Data;
 public class ProductLine {
 
     @Id
-    @Column(name = "productLine")
+    @Column(name = "productLine", length = 50)
     private String productLine;
-
+    
     @Column(name = "textDescription", length = 4000)
     private String textDescription;
 

@@ -1,13 +1,20 @@
 package com.classicbusinessmodel.classicbusinessmodel.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
 
+    // Get all employees with Office and Manager
+    @Override
+    @EntityGraph(attributePaths = {"office", "manager"})
+    Page<Employee> findAll(Pageable pageable);
+
     // Search employees with pagination
+    @EntityGraph(attributePaths = {"office", "manager"})
     Page<Employee> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrJobTitleContainingIgnoreCaseOrOffice_CityContainingIgnoreCase(
             String firstName,
             String lastName,
