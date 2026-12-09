@@ -18,9 +18,25 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
 
                 registry.addMapping("/api/**")
-                        .allowedOrigins("http://localhost:8081")
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .allowedHeaders("*");
+
+                        .allowedOriginPatterns(
+                                "http://localhost:8080",
+                                "http://127.0.0.1:8080",
+                                "http://192.168.*.*:8080",
+                                "http://10.*.*.*:8080"
+                        )
+
+                        .allowedMethods(
+                                "GET",
+                                "POST",
+                                "PUT",
+                                "DELETE",
+                                "PATCH",
+                                "OPTIONS"
+                        )
+
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
             }
         };
     }

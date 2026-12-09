@@ -5,6 +5,7 @@ import com.classicbusinessmodel.classicbusinessmodel.dto.employee.ManagerRespons
 import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
 import com.classicbusinessmodel.classicbusinessmodel.entity.Office;
 import com.classicbusinessmodel.classicbusinessmodel.exception.ResourceNotFoundException;
+import com.classicbusinessmodel.classicbusinessmodel.mapper.EmployeeMapper;
 import com.classicbusinessmodel.classicbusinessmodel.repository.EmployeeRepository;
 import com.classicbusinessmodel.classicbusinessmodel.repository.OfficeRepository;
 import com.classicbusinessmodel.classicbusinessmodel.service.EmployeeService;
@@ -16,20 +17,25 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final OfficeRepository officeRepository;
+    private final EmployeeMapper employeeMapper;
 
     public EmployeeServiceImpl(
             EmployeeRepository employeeRepository,
-            OfficeRepository officeRepository) {
+            OfficeRepository officeRepository,
+            EmployeeMapper employeeMapper) {
 
         this.employeeRepository = employeeRepository;
         this.officeRepository = officeRepository;
+        this.employeeMapper = employeeMapper;
     }
 
     // API 1: Get all employees with search and pagination
@@ -54,7 +60,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                             search, search, search, search, pageable);
         }
 
-        return employees.map(this::convertToResponseDTO);
+        return employees.map(employeeMapper::toResponseDTO);
     }
 
     // API 2: Get employee by employee number
@@ -67,7 +73,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                         "Employee not found with ID: " + employeeNumber
                 ));
 
-        return convertToResponseDTO(employee);
+        return employeeMapper.toResponseDTO(employee);
     }
 
     // API 3: Get all managers
@@ -77,19 +83,13 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         List<Employee> employees = employeeRepository.findAll();
 
-        List<Integer> managerIds = new ArrayList<>();
+        Set<Integer> managerIds = new HashSet<>();
 
         // Find employee numbers who are managers
         for (Employee employee : employees) {
 
             if (employee.getManager() != null) {
-
-                Integer managerId =
-                        employee.getManager().getEmployeeNumber();
-
-                if (!managerIds.contains(managerId)) {
-                    managerIds.add(managerId);
-                }
+                managerIds.add(employee.getManager().getEmployeeNumber());
             }
         }
 
@@ -99,17 +99,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         for (Employee employee : employees) {
 
             if (managerIds.contains(employee.getEmployeeNumber())) {
-
-                ManagerResponseDTO dto = new ManagerResponseDTO();
-
-                dto.setEmployeeNumber(employee.getEmployeeNumber());
-
-                dto.setManagerName(
-                        employee.getFirstName() + " " +
-                                employee.getLastName()
-                );
-
-                managers.add(dto);
+                managers.add(employeeMapper.toManagerDTO(employee));
             }
         }
 
@@ -142,54 +132,19 @@ public class EmployeeServiceImpl implements EmployeeService {
                 ? 1001
                 : lastEmployee.getEmployeeNumber() + 1;
 
-        Employee employee = new Employee();
+        Office office = findOffice(requestDTO.getOfficeCode());
+        Employee manager = resolveManager(nextEmployeeNumber, requestDTO.getManagerNumber());
 
-        employee.setEmployeeNumber(nextEmployeeNumber);
-
-        // Set employee details
-        employee.setFirstName(requestDTO.getFirstName().trim());
-        employee.setLastName(requestDTO.getLastName().trim());
-        employee.setExtension(requestDTO.getExtension().trim());
-        employee.setEmail(email);
-        employee.setJobTitle(requestDTO.getJobTitle().trim());
-
-        // Find and set office
-        String officeCode = requestDTO.getOfficeCode().trim();
-
-        Office office = officeRepository.findById(officeCode)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Office not found with code: " + officeCode
-                ));
-
-        employee.setOffice(office);
-
-        // Find and set manager
-        if (requestDTO.getManagerNumber() != null) {
-
-            if (nextEmployeeNumber.equals(requestDTO.getManagerNumber())) {
-
-                throw new IllegalArgumentException(
-                        "Employee cannot be their own manager"
-                );
-            }
-
-            Employee manager = employeeRepository.findById(
-                    requestDTO.getManagerNumber()
-            ).orElseThrow(() -> new ResourceNotFoundException(
-                    "Manager not found with ID: "
-                            + requestDTO.getManagerNumber()
-            ));
-
-            employee.setManager(manager);
-
-        } else {
-
-            employee.setManager(null);
-        }
+        Employee employee = employeeMapper.toEntity(
+                requestDTO,
+                nextEmployeeNumber,
+                office,
+                manager
+        );
 
         Employee savedEmployee = employeeRepository.save(employee);
 
-        return convertToResponseDTO(savedEmployee);
+        return employeeMapper.toResponseDTO(savedEmployee);
     }
 
     // API 5: Update employee
@@ -218,77 +173,36 @@ public class EmployeeServiceImpl implements EmployeeService {
             );
         }
 
-        // Update employee details
-        employee.setFirstName(requestDTO.getFirstName().trim());
-        employee.setLastName(requestDTO.getLastName().trim());
-        employee.setExtension(requestDTO.getExtension().trim());
-        employee.setEmail(email);
-        employee.setJobTitle(requestDTO.getJobTitle().trim());
+        Office office = findOffice(requestDTO.getOfficeCode());
+        Employee manager = resolveManager(employeeNumber, requestDTO.getManagerNumber());
 
-        // Update office
-        String officeCode = requestDTO.getOfficeCode().trim();
-
-        Office office = officeRepository.findById(officeCode)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Office not found with code: " + officeCode
-                ));
-
-        employee.setOffice(office);
-
-        // Update manager
-        if (requestDTO.getManagerNumber() != null) {
-
-            if (employeeNumber.equals(requestDTO.getManagerNumber())) {
-
-                throw new IllegalArgumentException(
-                        "Employee cannot be their own manager"
-                );
-            }
-
-            Employee manager = employeeRepository.findById(
-                    requestDTO.getManagerNumber()
-            ).orElseThrow(() -> new ResourceNotFoundException(
-                    "Manager not found with ID: "
-                            + requestDTO.getManagerNumber()
-            ));
-
-            employee.setManager(manager);
-
-        } else {
-
-            employee.setManager(null);
-        }
+        employeeMapper.updateEntityFromDTO(requestDTO, employee, office, manager);
 
         Employee updatedEmployee = employeeRepository.save(employee);
 
-        return convertToResponseDTO(updatedEmployee);
+        return employeeMapper.toResponseDTO(updatedEmployee);
     }
 
-    // Convert Employee Entity into Response DTO
-    private EmployeeResponseDTO convertToResponseDTO(Employee employee) {
+    private Office findOffice(String rawOfficeCode) {
+        String officeCode = rawOfficeCode.trim();
+        return officeRepository.findById(officeCode)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Office not found with code: " + officeCode
+                ));
+    }
 
-        EmployeeResponseDTO dto = new EmployeeResponseDTO();
-
-        dto.setEmployeeNumber(employee.getEmployeeNumber());
-        dto.setFirstName(employee.getFirstName());
-        dto.setLastName(employee.getLastName());
-        dto.setExtension(employee.getExtension());
-        dto.setEmail(employee.getEmail());
-        dto.setJobTitle(employee.getJobTitle());
-
-        dto.setOfficeCity(
-                employee.getOffice() != null
-                        ? employee.getOffice().getCity()
-                        : null
-        );
-
-        dto.setManagerName(
-                employee.getManager() != null
-                        ? employee.getManager().getFirstName() + " " +
-                        employee.getManager().getLastName()
-                        : null
-        );
-
-        return dto;
+    private Employee resolveManager(Integer employeeNumber, Integer managerNumber) {
+        if (managerNumber == null) {
+            return null;
+        }
+        if (employeeNumber.equals(managerNumber)) {
+            throw new IllegalArgumentException(
+                    "Employee cannot be their own manager"
+            );
+        }
+        return employeeRepository.findById(managerNumber)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Manager not found with ID: " + managerNumber
+                ));
     }
 }
