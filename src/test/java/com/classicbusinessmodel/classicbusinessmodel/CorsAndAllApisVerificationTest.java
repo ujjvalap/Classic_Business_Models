@@ -13,6 +13,7 @@ import com.classicbusinessmodel.classicbusinessmodel.entity.Order;
 import com.classicbusinessmodel.classicbusinessmodel.entity.OrderDetails;
 import com.classicbusinessmodel.classicbusinessmodel.entity.OrderDetailsId;
 import com.classicbusinessmodel.classicbusinessmodel.exception.GlobalExceptionHandler;
+import com.classicbusinessmodel.classicbusinessmodel.exception.OfficeNotFoundException;
 import com.classicbusinessmodel.classicbusinessmodel.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -134,6 +135,7 @@ class CorsAndAllApisVerificationTest {
 
         when(officeService.getAllOffices()).thenReturn(List.of(office));
         when(officeService.getOfficeByCode("1")).thenReturn(office);
+        when(officeService.getEmployeesByOfficeCode("1")).thenReturn(List.of(emp));
         when(officeService.createOffice(any())).thenReturn(office);
         when(officeService.updateOffice(eq("1"), any())).thenReturn(office);
 
@@ -173,6 +175,7 @@ class CorsAndAllApisVerificationTest {
                 "/api/v1/employees/managers",
                 "/api/offices",
                 "/api/offices/1",
+                "/api/offices/1/employees",
                 "/api/orders",
                 "/api/orders/10100",
                 "/api/orders/customer/103",
@@ -431,5 +434,32 @@ class CorsAndAllApisVerificationTest {
                 .andExpect(status().isConflict())
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, ALLOWED_ORIGIN))
                 .andExpect(jsonPath("$.message").value("Email already exists"));
+    }
+
+    @Test
+    void getEmployeesByOfficeReturnsEmployeeListAndHandlesNotFound() throws Exception {
+        EmployeeResponseDTO emp = new EmployeeResponseDTO();
+        emp.setEmployeeNumber(1002);
+        emp.setFirstName("Diane");
+        emp.setLastName("Murphy");
+        emp.setOfficeCity("San Francisco");
+
+        when(officeService.getEmployeesByOfficeCode("1")).thenReturn(List.of(emp));
+        when(officeService.getEmployeesByOfficeCode("999"))
+                .thenThrow(new OfficeNotFoundException("Office not found with code: 999"));
+
+        mockMvc.perform(get("/api/offices/1/employees")
+                        .header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, ALLOWED_ORIGIN))
+                .andExpect(jsonPath("$[0].employeeNumber").value(1002))
+                .andExpect(jsonPath("$[0].firstName").value("Diane"))
+                .andExpect(jsonPath("$[0].addressLine1").doesNotExist());
+
+        mockMvc.perform(get("/api/offices/999/employees")
+                        .header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, ALLOWED_ORIGIN))
+                .andExpect(jsonPath("$.message").value("Office not found with code: 999"));
     }
 }

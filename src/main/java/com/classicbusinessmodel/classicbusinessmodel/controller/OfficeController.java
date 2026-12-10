@@ -3,6 +3,7 @@ package com.classicbusinessmodel.classicbusinessmodel.controller;
 
 import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeRequest;
 import com.classicbusinessmodel.classicbusinessmodel.dto.Office.OfficeResponse;
+import com.classicbusinessmodel.classicbusinessmodel.dto.employee.EmployeeResponseDTO;
 import com.classicbusinessmodel.classicbusinessmodel.service.OfficeService;
 
 import jakarta.validation.Valid;
@@ -44,6 +45,15 @@ public class OfficeController {
 
         return ResponseEntity.ok(
                 officeService.getOfficeByCode(officeCode)
+        );
+    }
+
+    @GetMapping("/{officeCode}/employees")
+    public ResponseEntity<List<EmployeeResponseDTO>> getEmployeesByOfficeCode(
+            @PathVariable String officeCode) {
+
+        return ResponseEntity.ok(
+                officeService.getEmployeesByOfficeCode(officeCode)
         );
     }
 

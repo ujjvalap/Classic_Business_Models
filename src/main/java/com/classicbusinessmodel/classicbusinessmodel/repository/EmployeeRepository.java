@@ -6,7 +6,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.classicbusinessmodel.classicbusinessmodel.entity.Employee;
 
+import java.util.List;
+
 public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
+
+    // Get all employees belonging to a specific office
+    @EntityGraph(attributePaths = {"office", "manager"})
+    List<Employee> findByOffice_OfficeCodeOrderByEmployeeNumberAsc(String officeCode);
 
     // Get all employees with Office and Manager
     @Override
